@@ -38,8 +38,8 @@ def main():
         if release_name in branches:
             pr_id = create_pr(repo,release_name,'main')
             pr_id = create_pr(repo,release_name,'develop')
-        elif 'develop' in branches:
-            pr_id = create_pr(repo,'develop','main')
+        #elif 'develop' in branches:
+         #   pr_id = create_pr(repo,'develop','main')
  
 def parse_pip(pip_str):
     if "https://github.com" in pip_str:
@@ -55,13 +55,20 @@ def parse_npm(npm_str):
 
                 
 def create_pr(repo,from_branch,to_branch):
-    pulls = repo.get_pulls(state='open', sort='created', head=from_branch, base=to_branch)
-    if len(list(pulls)) == 0:
+    pulls = repo.get_pulls(state='open', sort='created', head='openimis:'+from_branch, base=to_branch)
+    not_merged = True
+    
+    for pull in pulls.__iter__():
+        if not pull.merged: 
+            not_merged = False
+            #break
+
+    if not_merged:
         body = '''
             MERGING RELEASE branches
             Release {}
         '''.format(RELEASE_NAME)
-        diff = repo.compare(head=from_branch, base=to_branch)
+        diff = repo.compare(head='openimis:'+from_branch, base=to_branch)
         if len(diff.commits) > 0:
             print("PR created between  {} and  {}  for repo {}".format(from_branch,to_branch, repo.name))
             sleep(TIMER)
